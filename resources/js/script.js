@@ -94,10 +94,6 @@ function haveSameIdsInSameCount(currentItems = [], incomingItems = []) {
     return currentIds.every((id, index) => id === incomingIds[index])
 }
 
-function shouldUseTouchFallbackDrag() {
-    return window.matchMedia?.('(pointer: coarse)')?.matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0
-}
-
 function syncFallbackClone(clone, item) {
     if (!(clone instanceof HTMLElement) || !(item instanceof HTMLElement)) {
         return
@@ -168,7 +164,6 @@ window.kanbanBoard = function kanbanBoard(config = {}) {
         reorderInFlight: false,
         columnReorderInFlight: false,
         columnDragging: false,
-        touchFallbackDrag: shouldUseTouchFallbackDrag(),
         intervalId: null,
         sortables: [],
         columnSortable: null,
@@ -870,7 +865,9 @@ window.kanbanBoard = function kanbanBoard(config = {}) {
                     delayOnTouchOnly: true,
                     touchStartThreshold: 8,
                     fallbackTolerance: 6,
-                    forceFallback: this.touchFallbackDrag,
+                    // Keep the preview anchored to the pointer inside scrollable boards,
+                    // including embedded browsers with native drag-image offsets.
+                    forceFallback: true,
                     fallbackClass: 'kanban-fallback',
                     fallbackOnBody: true,
                     setData: (dataTransfer, dragElement) => {
