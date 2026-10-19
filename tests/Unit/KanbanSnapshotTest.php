@@ -9,6 +9,7 @@ use DissNik\MoonShineKanBanBuilder\Support\KanbanItem;
 use DissNik\MoonShineKanBanBuilder\Support\KanbanSnapshot;
 use DissNik\MoonShineKanBanBuilder\Tests\TestCase;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class KanbanSnapshotTest extends TestCase
 {
@@ -61,14 +62,22 @@ final class KanbanSnapshotTest extends TestCase
         ], $snapshot->toArray());
     }
 
-    public function test_contract_rejects_items_without_identity_or_html(): void
+    #[DataProvider('invalidItems')]
+    public function test_contract_rejects_items_without_identity_or_html(array $item, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+        KanbanItem::fromArray($item);
+    }
 
-        KanbanItem::fromArray([
-            'id' => '',
-            'html' => '',
-        ]);
+    public static function invalidItems(): array
+    {
+        return [
+            'missing identity' => [['html' => '<div>Card</div>'], 'Kanban item id must not be empty.'],
+            'empty identity' => [['id' => '', 'html' => '<div>Card</div>'], 'Kanban item id must not be empty.'],
+            'missing markup' => [['id' => 'card-1'], 'Kanban item html must not be empty.'],
+            'empty markup' => [['id' => 'card-1', 'html' => ''], 'Kanban item html must not be empty.'],
+        ];
     }
 
     public function test_column_can_be_constructed_from_value_objects(): void
