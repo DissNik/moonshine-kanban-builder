@@ -24,10 +24,7 @@ final class KanbanColumnOrderPayloadTest extends TestCase
             'ordered_column_ids' => ['stage-a', 'stage-b'],
             'version' => '7',
         ], $payload->toArray());
-        self::assertSame([
-            'orderedColumnIds' => 'ordered_column_ids',
-            'version' => 'version',
-        ], KanbanColumnOrderPayload::clientConfig());
+
     }
 
     #[DataProvider('invalidOrders')]

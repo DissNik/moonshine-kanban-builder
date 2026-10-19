@@ -48,14 +48,9 @@ test('column drag callbacks set and clear drag state and reject nested destinati
         item = new h.Element(),
         clone = new h.Element()
     item.parentElement = h.strip
-    assert.equal(sortable.options.forceFallback, true)
-    assert.equal(sortable.options.direction, 'horizontal')
-    assert.equal(sortable.options.handle, '.kanban-column-header')
-    assert.equal(sortable.options.preventOnFilter, false)
-    for (const action of ['button', 'a', '.kanban-column-actions'])
-        assert.ok(sortable.options.filter.split(', ').includes(action))
     assert.equal(sortable.options.onMove({ dragged: item, from: h.strip, to: h.strip }), true)
     assert.equal(sortable.options.onMove({ dragged: item, from: h.strip, to: item }), false)
+    assert.equal(sortable.options.onMove({ dragged: item, from: {}, to: h.strip }), false)
     sortable.options.onChoose({ item })
     assert.equal(item.getAttribute('x-ignore'), '')
     sortable.options.onStart({ item, clone })

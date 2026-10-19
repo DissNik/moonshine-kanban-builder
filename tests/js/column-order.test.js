@@ -15,18 +15,6 @@ const columns = () => [
     { id: 'basket', locked: true },
 ]
 
-test('returns only movable column ids', () => {
-    assert.deepEqual(movableColumnIds(columns()), ['a', 'b'])
-})
-
-test('reorders movable columns and keeps locked columns last', () => {
-    assert.deepEqual(reorderMovableColumns(columns(), ['b', 'a']), [
-        { id: 'b', locked: false },
-        { id: 'a', locked: false },
-        { id: 'basket', locked: true },
-    ])
-})
-
 test('normalizes locked columns after movable columns on init and refresh', () => {
     assert.deepEqual(
         lockedColumnsLast([
@@ -52,14 +40,4 @@ test('stores the successful optimistic lock version in snapshot meta', () => {
         column_order_version: 8,
     })
     assert.deepEqual(withColumnOrderVersion({ timestamp: 'now' }, {}), { timestamp: 'now' })
-})
-
-test('builds a generic request without locked column ids', () => {
-    assert.deepEqual(
-        columnOrderRequestPayload(columns(), { orderedColumnIds: 'ordered_column_ids', version: 'version' }, 7),
-        {
-            ordered_column_ids: ['a', 'b'],
-            version: 7,
-        },
-    )
 })

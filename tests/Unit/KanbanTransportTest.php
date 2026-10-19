@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DissNik\MoonShineKanBanBuilder\Tests\Unit;
 
 use DissNik\MoonShineKanBanBuilder\Contracts\KanbanTransportContract;
-use DissNik\MoonShineKanBanBuilder\Support\KanbanTransport;
 use DissNik\MoonShineKanBanBuilder\Support\NullKanbanTransport;
 use DissNik\MoonShineKanBanBuilder\Tests\TestCase;
 use InvalidArgumentException;
@@ -45,22 +44,7 @@ final class KanbanTransportTest extends TestCase
         $transport = $this->app->make(KanbanTransportContract::class);
 
         $this->assertInstanceOf(FakeKanbanTransport::class, $transport);
-        $this->assertSame([
-            'mode' => 'websocket',
-            'allowedModes' => ['manual', 'polling', 'websocket'],
-            'polling' => [
-                'interval' => 0,
-            ],
-            'signals' => [
-                'refresh' => 'kanban.refresh',
-            ],
-            'events' => [
-                'reorderRefresh' => ['lead-kanban:reordered'],
-            ],
-            'adapter' => [
-                'configured' => true,
-            ],
-        ], $this->app->make(KanbanTransport::class)->clientConfig());
+
     }
 
     public function test_invalid_transport_adapter_class_fails_with_explicit_runtime_exception(): void

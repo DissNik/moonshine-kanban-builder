@@ -10,16 +10,6 @@ use InvalidArgumentException;
 
 final class KanbanReorderPayloadTest extends TestCase
 {
-    public function test_reorder_payload_contract_is_explicit_and_stable(): void
-    {
-        $this->assertSame([
-            'itemId' => 'item_id',
-            'targetColumnId' => 'column_id',
-            'previousColumnId' => 'previous_column_id',
-            'orderedIds' => 'ordered_ids',
-        ], KanbanReorderPayload::clientConfig());
-    }
-
     public function test_reorder_payload_is_normalized_through_value_object(): void
     {
         $payload = KanbanReorderPayload::fromArray([

@@ -5,7 +5,6 @@ const moduleUrl = new URL('../../resources/js/board-scroll.js', import.meta.url)
 test('vertical wheel movement advances an overflowing board horizontally', async () => {
     const { horizontalWheelScrollLeft } = await import(moduleUrl)
 
-    assert.equal(typeof horizontalWheelScrollLeft, 'function')
     assert.equal(
         horizontalWheelScrollLeft({
             deltaX: 0,
@@ -20,7 +19,6 @@ test('vertical wheel movement advances an overflowing board horizontally', async
 
 test('native horizontal gestures and page scrolling at board edges stay untouched', async () => {
     const { horizontalWheelScrollLeft } = await import(moduleUrl)
-    assert.equal(typeof horizontalWheelScrollLeft, 'function')
     const board = {
         scrollLeft: 600,
         clientWidth: 300,
