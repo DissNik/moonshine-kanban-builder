@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace DissNik\MoonShineKanBanBuilder\Tests\Unit;
 
 use DissNik\MoonShineKanBanBuilder\Components\KanBanBuilder;
+use DissNik\MoonShineKanBanBuilder\Support\KanbanSnapshot;
 use DissNik\MoonShineKanBanBuilder\Tests\TestCase;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemServiceProvider;
@@ -79,11 +80,7 @@ final class KanBanBuilderTest extends TestCase
         $dom = new \DOMDocument;
         @$dom->loadHTML('<?xml encoding="UTF-8">'.$html);
         $xpath = new \DOMXPath($dom);
-        $host = $xpath->query('//*[@x-data]')->item(0);
-        self::assertNotNull($host);
-        preg_match("/^kanbanBoard\\(JSON\\.parse\\('(.+)'\\)\\)$/s", $host->getAttribute('x-data'), $match);
-        self::assertNotEmpty($match[1] ?? null);
-        $board = json_decode(json_decode('"'.$match[1].'"', true, flags: JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
+        $board = $this->boardFromXPath($xpath);
         self::assertSame('/columns/reorder', $board['columnReorderUrl']);
         self::assertSame('ordered_column_ids', $board['columnReorderRequest']['orderedColumnIds']);
         self::assertSame('stage-a', $board['initialSnapshot']['columns'][0]['id']);
@@ -92,6 +89,72 @@ final class KanBanBuilderTest extends TestCase
         self::assertSame(1, $xpath->query('//*[@x-init="initBoardScroll($el)"]')->length);
         self::assertSame(1, $xpath->query('//*[@*[name()=":data-column-id"]]')->length);
         self::assertSame(1, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " kanban-column-header--reorderable ")]')->length);
+    }
+
+    public function test_real_component_inherits_transport_configuration_on_repeated_render(): void
+    {
+        config()->set('moonshine-kanban-builder.transport.mode', 'polling');
+        config()->set('moonshine-kanban-builder.transport.polling.interval', 9000);
+        config()->set('moonshine-kanban-builder.transport.signals.refresh', 'fixture:refresh');
+        config()->set('moonshine-kanban-builder.events.reorder_refresh', ['fixture:reordered']);
+
+        $component = KanBanBuilder::make();
+        foreach ([1, 2] as $attempt) {
+            $board = $this->renderedBoard($component);
+            self::assertSame('polling', $board['transport']['mode']);
+            self::assertSame(9000, $board['transport']['polling']['interval']);
+            self::assertSame('fixture:refresh', $board['transport']['signals']['refresh']);
+            self::assertSame(['fixture:reordered'], $board['transport']['events']['reorderRefresh']);
+        }
+    }
+
+    public function test_fluent_snapshot_and_sync_configuration_reach_the_real_renderer_repeatedly(): void
+    {
+        $component = KanBanBuilder::make()
+            ->snapshot(new KanbanSnapshot(columns: [], version: 'snapshot-v1'))
+            ->snapshotUrl('/kanban/snapshot')
+            ->reorderUrl('/kanban/reorder')
+            ->refreshEvents(['fixture:refresh', ''])
+            ->transportMode('polling')
+            ->pollInterval(7000)
+            ->cardClickEvent('fixture:card-open');
+
+        foreach ([1, 2] as $attempt) {
+            $board = $this->renderedBoard($component);
+            self::assertSame([
+                'changed' => true,
+                'version' => 'snapshot-v1',
+                'filters' => [],
+                'meta' => [],
+                'columns' => [],
+            ], $board['initialSnapshot']);
+            self::assertSame('/kanban/snapshot', $board['snapshotUrl']);
+            self::assertSame('/kanban/reorder', $board['reorderUrl']);
+            self::assertSame(['fixture:refresh'], $board['refreshEvents']);
+            self::assertSame('polling', $board['transport']['mode']);
+            self::assertSame(7000, $board['transport']['polling']['interval']);
+            self::assertSame('fixture:card-open', $board['cardClickEvent']);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    private function renderedBoard(KanBanBuilder $component): array
+    {
+        $dom = new \DOMDocument;
+        @$dom->loadHTML('<?xml encoding="UTF-8">'.(string) $component);
+
+        return $this->boardFromXPath(new \DOMXPath($dom));
+    }
+
+    /** @return array<string, mixed> */
+    private function boardFromXPath(\DOMXPath $xpath): array
+    {
+        $host = $xpath->query('//*[@x-data]')->item(0);
+        self::assertNotNull($host);
+        preg_match("/^kanbanBoard\\(JSON\\.parse\\('(.+)'\\)\\)$/s", $host->getAttribute('x-data'), $match);
+        self::assertNotEmpty($match[1] ?? null);
+
+        return json_decode(json_decode('"'.$match[1].'"', true, flags: JSON_THROW_ON_ERROR), true, flags: JSON_THROW_ON_ERROR);
     }
 
     public function test_published_asset_urls_match_the_actual_content_hash_and_keep_other_assets(): void
