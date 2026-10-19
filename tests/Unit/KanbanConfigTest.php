@@ -9,7 +9,7 @@ use DissNik\MoonShineKanBanBuilder\Tests\TestCase;
 
 final class KanbanConfigTest extends TestCase
 {
-    public function test_default_values_are_stable(): void
+    public function test_unconfigured_consumers_keep_manual_transport_and_standard_refresh_events(): void
     {
         $this->assertSame('manual', KanbanConfig::transportMode());
         $this->assertSame(5000, KanbanConfig::pollingInterval());

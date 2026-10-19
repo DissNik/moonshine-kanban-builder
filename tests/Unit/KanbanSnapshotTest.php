@@ -80,7 +80,7 @@ final class KanbanSnapshotTest extends TestCase
         ];
     }
 
-    public function test_column_can_be_constructed_from_value_objects(): void
+    public function test_direct_column_serialization_preserves_nested_item_attributes(): void
     {
         $column = new KanbanColumn(
             id: 'qualification',
