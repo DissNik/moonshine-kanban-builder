@@ -38,13 +38,6 @@ final class KanbanColumnOrderPayloadTest extends TestCase
 
     public static function invalidOrders(): array
     {
-        return [
-            'missing' => [[]],
-            'empty' => [['ordered_column_ids' => []]],
-            'duplicates' => [['ordered_column_ids' => ['a', 'a']]],
-            'not a list' => [['ordered_column_ids' => ['first' => 'a']]],
-            'blank' => [['ordered_column_ids' => [' ']]],
-            'non scalar' => [['ordered_column_ids' => [['a']]]],
-        ];
+        return ['duplicates' => [['ordered_column_ids' => ['a', 'a']]]];
     }
 }

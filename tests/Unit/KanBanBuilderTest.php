@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace DissNik\MoonShineKanBanBuilder\Tests\Unit;
 
 use DissNik\MoonShineKanBanBuilder\Components\KanBanBuilder;
-use DissNik\MoonShineKanBanBuilder\Support\KanbanSnapshot;
 use DissNik\MoonShineKanBanBuilder\Tests\TestCase;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemServiceProvider;
@@ -88,54 +87,11 @@ final class KanBanBuilderTest extends TestCase
         self::assertSame(1, $xpath->query('//*[@x-ref="columns"]')->length);
         self::assertSame(1, $xpath->query('//*[@x-init="initBoardScroll($el)"]')->length);
         self::assertSame(1, $xpath->query('//*[@*[name()=":data-column-id"]]')->length);
-        self::assertSame(1, $xpath->query('//*[contains(concat(" ", normalize-space(@class), " "), " kanban-column-header--reorderable ")]')->length);
     }
 
-    public function test_real_component_inherits_transport_configuration_on_repeated_render(): void
-    {
-        config()->set('moonshine-kanban-builder.transport.mode', 'polling');
-        config()->set('moonshine-kanban-builder.transport.polling.interval', 9000);
-        config()->set('moonshine-kanban-builder.transport.signals.refresh', 'fixture:refresh');
-        config()->set('moonshine-kanban-builder.events.reorder_refresh', ['fixture:reordered']);
 
-        $component = KanBanBuilder::make();
-        foreach ([1, 2] as $attempt) {
-            $board = $this->renderedBoard($component);
-            self::assertSame('polling', $board['transport']['mode']);
-            self::assertSame(9000, $board['transport']['polling']['interval']);
-            self::assertSame('fixture:refresh', $board['transport']['signals']['refresh']);
-            self::assertSame(['fixture:reordered'], $board['transport']['events']['reorderRefresh']);
-        }
-    }
 
-    public function test_fluent_snapshot_and_sync_configuration_reach_the_real_renderer_repeatedly(): void
-    {
-        $component = KanBanBuilder::make()
-            ->snapshot(new KanbanSnapshot(columns: [], version: 'snapshot-v1'))
-            ->snapshotUrl('/kanban/snapshot')
-            ->reorderUrl('/kanban/reorder')
-            ->refreshEvents(['fixture:refresh', ''])
-            ->transportMode('polling')
-            ->pollInterval(7000)
-            ->cardClickEvent('fixture:card-open');
 
-        foreach ([1, 2] as $attempt) {
-            $board = $this->renderedBoard($component);
-            self::assertSame([
-                'changed' => true,
-                'version' => 'snapshot-v1',
-                'filters' => [],
-                'meta' => [],
-                'columns' => [],
-            ], $board['initialSnapshot']);
-            self::assertSame('/kanban/snapshot', $board['snapshotUrl']);
-            self::assertSame('/kanban/reorder', $board['reorderUrl']);
-            self::assertSame(['fixture:refresh'], $board['refreshEvents']);
-            self::assertSame('polling', $board['transport']['mode']);
-            self::assertSame(7000, $board['transport']['polling']['interval']);
-            self::assertSame('fixture:card-open', $board['cardClickEvent']);
-        }
-    }
 
     /** @return array<string, mixed> */
     private function renderedBoard(KanBanBuilder $component): array

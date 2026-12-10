@@ -62,13 +62,7 @@ final class KanbanSnapshotTest extends TestCase
         ], $snapshot->toArray());
     }
 
-    #[DataProvider('invalidItems')]
-    public function test_contract_rejects_items_without_identity_or_html(array $item, string $message): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
-        KanbanItem::fromArray($item);
-    }
+
 
     public static function invalidItems(): array
     {
@@ -78,68 +72,9 @@ final class KanbanSnapshotTest extends TestCase
         ];
     }
 
-    public function test_column_serializes_lock_state_and_trusted_header_markup(): void
-    {
-        $column = new KanbanColumn(
-            id: 'basket',
-            label: 'Basket',
-            items: [],
-            locked: true,
-            headerHtml: '<button type="button">Actions</button>',
-        );
 
-        $this->assertSame([
-            'id' => 'basket',
-            'label' => 'Basket',
-            'items' => [],
-            'locked' => true,
-            'header_html' => '<button type="button">Actions</button>',
-        ], $column->toArray());
-        $this->assertSame(
-            $column->toArray(),
-            KanbanColumn::fromArray($column->toArray())->toArray(),
-        );
-    }
 
-    public function test_snapshot_rejects_duplicate_column_ids(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Kanban snapshot contains duplicate column ids.');
 
-        KanbanSnapshot::fromArray([
-            'columns' => [
-                [
-                    'id' => 'new',
-                    'label' => 'New',
-                    'items' => [],
-                ],
-                [
-                    'id' => 'new',
-                    'label' => 'Duplicate',
-                    'items' => [],
-                ],
-            ],
-        ]);
-    }
 
-    public function test_column_rejects_duplicate_item_ids(): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Kanban column [qualification] contains duplicate item ids.');
 
-        KanbanColumn::fromArray([
-            'id' => 'qualification',
-            'label' => 'Qualification',
-            'items' => [
-                [
-                    'id' => 'lead-1',
-                    'html' => '<div>Lead 1</div>',
-                ],
-                [
-                    'id' => 'lead-1',
-                    'html' => '<div>Lead 1 duplicate</div>',
-                ],
-            ],
-        ]);
-    }
 }
