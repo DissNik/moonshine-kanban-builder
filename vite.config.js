@@ -5,9 +5,10 @@ export default defineConfig({
     plugins: [tailwindcss()],
     publicDir: false,
     build: {
+        target: ['chrome107', 'edge107', 'firefox104', 'safari16'],
         emptyOutDir: true,
         manifest: 'manifest.json',
-        rollupOptions: {
+        rolldownOptions: {
             input: 'resources/js/script.js',
             output: {
                 entryFileNames: `js/script.js`,
